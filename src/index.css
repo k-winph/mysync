@@ -93,6 +93,80 @@
     --c-line-3: 15 10 24;
     --c-line-strong: 15 10 24;
   }
+
+  /* ---- Paper / Ledger theme ------------------------------------------------
+     A warm cream "printed statement" look: ivory cards, ink-brown text, a serif
+     face, and (via the shape block below) ruled hero blocks + thin ink borders.
+     Accent stays independent (brand-* untouched). */
+  :root[data-theme='paper'] {
+    --c-canvas: 241 236 224;    /* warm cream paper */
+    --c-surface: 250 246 236;   /* ivory card */
+    --c-surface-2: 230 221 203;
+    --c-surface-3: 216 205 180;
+    --c-surface-4: 197 184 153;
+    --c-ink: 33 29 22;          /* ink brown-black */
+    --c-ink-2: 83 76 60;
+    --c-muted: 122 114 96;
+    --c-faint: 165 156 134;
+    --c-line: 184 172 144;
+    --c-line-2: 230 221 203;
+    --c-line-3: 202 189 159;
+    --c-line-strong: 138 127 102;
+    --font-num: 'Roboto Slab', Georgia, serif;
+    --font-base: 'Roboto Slab', Georgia, 'Noto Serif Thai', serif;
+  }
+  :root[data-theme='paper'].dark {
+    --c-canvas: 28 24 18;       /* warm dark paper */
+    --c-surface: 46 42 31;
+    --c-surface-2: 58 52 39;
+    --c-surface-3: 72 64 48;
+    --c-surface-4: 90 80 60;
+    --c-ink: 234 226 210;
+    --c-ink-2: 190 180 158;
+    --c-muted: 150 140 120;
+    --c-faint: 116 108 90;
+    --c-line: 96 86 64;
+    --c-line-2: 58 52 39;
+    --c-line-3: 90 80 60;
+    --c-line-strong: 140 128 104;
+  }
+
+  /* ---- Mono / Swiss theme --------------------------------------------------
+     Clean neutral grays, a geometric sans, slightly sharpened corners. The hero
+     card is forced to charcoal (shape block below) regardless of the accent, so
+     accent stays independent and drives only buttons/progress/links. */
+  :root[data-theme='swiss'] {
+    --c-canvas: 255 255 255;
+    --c-surface: 255 255 255;
+    --c-surface-2: 245 245 245;
+    --c-surface-3: 235 235 235;
+    --c-surface-4: 212 212 212;
+    --c-ink: 10 10 10;
+    --c-ink-2: 64 64 64;
+    --c-muted: 115 115 115;
+    --c-faint: 163 163 163;
+    --c-line: 229 229 229;
+    --c-line-2: 240 240 240;
+    --c-line-3: 212 212 212;
+    --c-line-strong: 163 163 163;
+    --font-num: 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    --font-base: 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  }
+  :root[data-theme='swiss'].dark {
+    --c-canvas: 9 9 11;
+    --c-surface: 24 24 27;
+    --c-surface-2: 39 39 42;
+    --c-surface-3: 63 63 70;
+    --c-surface-4: 82 82 91;
+    --c-ink: 250 250 250;
+    --c-ink-2: 212 212 216;
+    --c-muted: 161 161 170;
+    --c-faint: 113 113 122;
+    --c-line: 39 39 42;
+    --c-line-2: 39 39 42;
+    --c-line-3: 63 63 70;
+    --c-line-strong: 82 82 91;
+  }
   html {
     -webkit-tap-highlight-color: transparent;
   }
@@ -243,4 +317,56 @@
 }
 [data-theme='pixel'] [class*='shadow'] {
   box-shadow: 3px 3px 0 rgb(var(--c-line));
+}
+
+/* ===================================================================== */
+/* Paper / Ledger — SHAPE: crisp rectangles, thin ink borders (no drop     */
+/* shadow), and hero gradient cards demoted to ruled ink blocks on paper.  */
+/* ===================================================================== */
+[data-theme='paper'] [class*='rounded'] {
+  border-radius: 0.2rem;
+}
+[data-theme='paper'] [class*='rounded-full'] {
+  border-radius: 9999px;
+}
+[data-theme='paper'] .input-base {
+  border-radius: 0.2rem;
+}
+[data-theme='paper'] [class*='shadow'] {
+  box-shadow: none;
+  border: 1px solid rgb(var(--c-ink) / 0.16);
+}
+/* Dashboard/Investments hero cards use .bg-gradient-to-br — turn the solid fill
+   into a ruled ink block on paper, with ink text (ledger / statement feel). */
+[data-theme='paper'] .bg-gradient-to-br {
+  background: rgb(var(--c-surface));
+  border: 1.5px solid rgb(var(--c-ink));
+}
+[data-theme='paper'] .bg-gradient-to-br,
+[data-theme='paper'] .bg-gradient-to-br * {
+  color: rgb(var(--c-ink));
+}
+[data-theme='paper'] .bg-gradient-to-br [class*='border-white'] {
+  border-color: rgb(var(--c-ink) / 0.25);
+}
+
+/* ===================================================================== */
+/* Mono / Swiss — SHAPE: slightly sharpened corners; the hero gradient     */
+/* card is forced to charcoal (independent of the accent). Soft shadows    */
+/* stay, so cards still separate from the white canvas.                    */
+/* ===================================================================== */
+[data-theme='swiss'] [class*='rounded'] {
+  border-radius: 0.3rem;
+}
+[data-theme='swiss'] [class*='rounded-full'] {
+  border-radius: 9999px;
+}
+[data-theme='swiss'] .input-base {
+  border-radius: 0.3rem;
+}
+[data-theme='swiss'] .bg-gradient-to-br {
+  background: #171717;
+}
+[data-theme='swiss'].dark .bg-gradient-to-br {
+  background: #27272a;
 }

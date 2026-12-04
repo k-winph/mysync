@@ -68,9 +68,9 @@ export async function buildMonthImage(opts) {
     return px
   }
 
-  // --- background (full-bleed; accent gradient for default, theme paper for pixel) ---
+  // --- background (full-bleed; themes that set bg0/bg1 paint their own, else the accent gradient) ---
   const bg = ctx.createLinearGradient(0, 0, 0, H)
-  if (pal.pixel) {
+  if (pal.bg0) {
     bg.addColorStop(0, pal.bg0)
     bg.addColorStop(1, pal.bg1)
   } else if (dark) {
@@ -345,6 +345,17 @@ export async function buildMonthImage(opts) {
     ctx.fillStyle = cardBg
     roundRect(ctx, M, cardY, cardW, cardH, 48)
     ctx.fill()
+    // Thin outline for themes that ask for one (Paper ink border / Swiss
+    // hairline); reset the shadow first so the stroke isn't blurred.
+    if (pal.border) {
+      ctx.shadowColor = 'transparent'
+      ctx.shadowBlur = 0
+      ctx.shadowOffsetY = 0
+      ctx.lineWidth = 2
+      ctx.strokeStyle = pal.border
+      roundRect(ctx, M, cardY, cardW, cardH, 48)
+      ctx.stroke()
+    }
   }
   ctx.restore()
 

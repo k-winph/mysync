@@ -9,6 +9,10 @@ import { CelebrationProvider } from './components/Celebration'
 // works offline). The default theme ignores it via the --font-num token.
 import '@fontsource/silkscreen/400.css'
 import '@fontsource/silkscreen/700.css'
+// Self-hosted serif for the Paper / Ledger theme (bundled for offline use).
+// Other themes ignore it via the --font-base / --font-num tokens.
+import '@fontsource/roboto-slab/400.css'
+import '@fontsource/roboto-slab/700.css'
 import './index.css'
 
 // `basename` must match `base` in vite.config.js so routing works on GitHub Pages.

@@ -40,6 +40,25 @@ describe('shareTheme', () => {
     expect(dark.bg0).toBe('#1c1526')
   })
 
+  it('paper theme uses a serif font (preloaded) and an ink border', () => {
+    const light = shareTheme('paper', false)
+    expect(light.pixel).toBe(false)
+    expect(light.font).toContain('Roboto Slab')
+    expect(light.fontLoad.length).toBe(2)
+    expect(light.border).toBe('#211d16')
+    expect(light.bg0).toBe('#f1ece0')
+  })
+
+  it('swiss theme uses a sans font, no preload, and a hairline border', () => {
+    const light = shareTheme('swiss', false)
+    const dark = shareTheme('swiss', true)
+    expect(light.pixel).toBe(false)
+    expect(light.font).toContain('Inter')
+    expect(light.fontLoad).toEqual([])
+    expect(light.border).toBe('#e5e5e5')
+    expect(dark.cardBg).toBe('#18181b')
+  })
+
   it('unknown theme id falls back to the default palette', () => {
     expect(shareTheme('nope', false)).toEqual(shareTheme('default', false))
     expect(shareTheme(undefined, true)).toEqual(shareTheme('default', true))

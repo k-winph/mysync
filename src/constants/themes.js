@@ -17,6 +17,14 @@ export const THEMES = [
     id: 'pixel', label: 'Pixel', swatch: '#efe6d2', dark: true,
     preview: { bg: '#efe6d2', surface: '#fffdf6', ink: '#241a2e', accent: '#6c5ce7', radius: 0, pixel: true },
   },
+  {
+    id: 'paper', label: 'Paper', swatch: '#f1ece0', dark: true,
+    preview: { bg: '#f1ece0', surface: '#faf6ec', ink: '#211d16', accent: '#a52a2a', radius: 3, pixel: false },
+  },
+  {
+    id: 'swiss', label: 'Mono', swatch: '#ffffff', dark: true,
+    preview: { bg: '#ffffff', surface: '#ffffff', ink: '#0a0a0a', accent: '#171717', radius: 4, pixel: false },
+  },
 ]
 
 export const DEFAULT_THEME = 'default'
