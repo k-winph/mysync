@@ -15,6 +15,7 @@ import PageHeader from '../components/PageHeader'
 import MonthDetailModal from '../components/MonthDetailModal'
 import SpendingCalendar from '../components/SpendingCalendar'
 import DayDetailModal from '../components/DayDetailModal'
+import MethodBalances from '../components/MethodBalances'
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => dayjs().month(i).format('MMM'))
 const INCOME_COLOR = '#22c55e'
@@ -23,6 +24,7 @@ const EXPENSE_COLOR = '#ef4444'
 export default function Balance() {
   const navigate = useNavigate()
   const transactions = useStore((s) => s.transactions)
+  const paymentMethods = useStore((s) => s.paymentMethods)
   const currency = useStore((s) => s.settings.primaryCurrency)
 
   // Years that actually have data (plus the current year), newest first.
@@ -111,10 +113,43 @@ export default function Balance() {
         </button>
       </div>
 
+      {/* Balance per payment method — all-time, independent of the year above. */}
+      {transactions.length > 0 && (
+        <MethodBalances transactions={transactions} methods={paymentMethods} currency={currency} />
+      )}
+
       {!hasData ? (
         <Card className="text-center text-sm text-muted">{strings.balance.noData}</Card>
       ) : (
         <>
+          {/* Grouped bar chart — all 12 months fit the width (thin bars) */}
+          <Card>
+            <p className="mb-2 text-xs font-semibold text-muted">{strings.balance.chartTitle}</p>
+            <div style={{ height: 230 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 8, right: 4, left: 4, bottom: 0 }} barCategoryGap="20%" barGap={1}>
+                  <XAxis
+                    dataKey="name"
+                    interval={0}
+                    tick={{ fontSize: 10, fill: '#94a3b8' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    formatter={(value, name) => [formatMoney(Math.round(value * 100), currency), name]}
+                    contentStyle={{ borderRadius: 12, border: 'none', fontSize: 13, backgroundColor: '#ffffff' }}
+                    labelStyle={{ color: '#0f172a', fontWeight: 600 }}
+                    itemStyle={{ paddingTop: 2, paddingBottom: 2 }}
+                    cursor={{ fill: 'rgba(148,163,184,0.12)' }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="income" name={strings.balance.income} fill={INCOME_COLOR} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="expense" name={strings.balance.expense} fill={EXPENSE_COLOR} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
           {/* Compact year summary — deliberately flat (no gradient) so this page
               reads differently from the Dashboard's hero card. */}
           {(() => {
@@ -167,34 +202,6 @@ export default function Balance() {
               </Card>
             )
           })()}
-
-          {/* Grouped bar chart — all 12 months fit the width (thin bars) */}
-          <Card>
-            <p className="mb-2 text-xs font-semibold text-muted">{strings.balance.chartTitle}</p>
-            <div style={{ height: 230 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 8, right: 4, left: 4, bottom: 0 }} barCategoryGap="20%" barGap={1}>
-                  <XAxis
-                    dataKey="name"
-                    interval={0}
-                    tick={{ fontSize: 10, fill: '#94a3b8' }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    formatter={(value, name) => [formatMoney(Math.round(value * 100), currency), name]}
-                    contentStyle={{ borderRadius: 12, border: 'none', fontSize: 13, backgroundColor: '#ffffff' }}
-                    labelStyle={{ color: '#0f172a', fontWeight: 600 }}
-                    itemStyle={{ paddingTop: 2, paddingBottom: 2 }}
-                    cursor={{ fill: 'rgba(148,163,184,0.12)' }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="income" name={strings.balance.income} fill={INCOME_COLOR} radius={[3, 3, 0, 0]} isAnimationActive={false} />
-                  <Bar dataKey="expense" name={strings.balance.expense} fill={EXPENSE_COLOR} radius={[3, 3, 0, 0]} isAnimationActive={false} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </Card>
 
           {/* Daily spending heatmap (its own month nav; tap a day for its list) */}
           <div>

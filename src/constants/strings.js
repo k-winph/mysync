@@ -19,6 +19,9 @@ const en = {
     noData: 'No transactions in this year.', tapMonthHint: 'Tap a month to see its breakdown',
     netThisYear: 'Net this year', savingsRate: 'Savings rate', avgPerMonth: 'Avg / active month',
     thisMonth: 'This month', best: 'Best month', chartTitle: 'Monthly income & expense',
+    byMethod: 'Money by payment method', byMethodHint: 'Net flow through each method (all-time)',
+    methodUnknown: 'Unspecified',
+    byMethodEmptyHint: 'Tag a payment method on your transactions to see each method’s balance.',
   },
 
   spendCal: {
@@ -434,6 +437,9 @@ const th = {
     noData: 'ไม่มีรายการในปีนี้', tapMonthHint: 'แตะที่เดือนเพื่อดูรายละเอียด',
     netThisYear: 'คงเหลือสุทธิปีนี้', savingsRate: 'อัตราการออม', avgPerMonth: 'เฉลี่ย/เดือนที่มีรายการ',
     thisMonth: 'เดือนนี้', best: 'เดือนที่ดีที่สุด', chartTitle: 'รายรับ-รายจ่ายรายเดือน',
+    byMethod: 'เงินแต่ละวิธีจ่าย', byMethodHint: 'ยอดสุทธิที่ไหลผ่านแต่ละวิธี (ทั้งหมด)',
+    methodUnknown: 'ไม่ระบุวิธี',
+    byMethodEmptyHint: 'ระบุวิธีจ่ายในแต่ละรายการ เพื่อดูยอดแยกตามวิธี',
   },
 
   spendCal: {
