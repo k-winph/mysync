@@ -132,11 +132,13 @@ export default function AppearanceModal({ open, onClose }) {
             </div>
           </div>
 
-          {/* Animation speed */}
-          <div className="flex items-center gap-3 py-2">
+          {/* Animation speed — flex-wrap + shrink-0 so the (wide) Pixel-font
+              segmented control drops to its own line instead of overflowing the
+              modal; with the default font it still sits inline unchanged. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
             <Zap size={20} className="text-muted" />
             <span className="flex-1 font-medium">{strings.settings.animSpeed}</span>
-            <div className="flex rounded-lg bg-surface-2 p-0.5 dark:bg-surface-2">
+            <div className="flex shrink-0 rounded-lg bg-surface-2 p-0.5 dark:bg-surface-2">
               {[
                 ['off', strings.settings.animOff],
                 ['normal', strings.settings.animNormal],
