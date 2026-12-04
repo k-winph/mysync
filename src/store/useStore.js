@@ -81,6 +81,7 @@ const DEFAULT_SETTINGS = {
   celebrations: true, // confetti burst on goal reached / debt paid / installment complete
   investMarket: 'us', // which market's calendar day a portfolio snapshot belongs to: 'us' | 'local'
   uiTheme: 'default', // whole-app UI theme (see constants/themes.js): 'default' | 'pixel'
+  unspecifiedMethodId: null, // payment method that untagged transactions count toward (null = show separately)
 }
 
 export const useStore = create(

@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, FileSpreadsheet, FileText, Upload, Share2, Tags, Tag, LineChart, ExternalLink, Lock, Bell, Fingerprint, BookOpen, Download, ShieldAlert, Clock, CalendarClock, FlaskConical, Trash2, CreditCard, Brush, Settings as SettingsIcon } from 'lucide-react'
+import { Eye, EyeOff, FileSpreadsheet, FileText, Upload, Share2, Tags, Tag, LineChart, ExternalLink, Lock, Bell, Fingerprint, BookOpen, Download, ShieldAlert, Clock, CalendarClock, FlaskConical, Trash2, CreditCard, Wallet, Brush, Settings as SettingsIcon } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { strings } from '../constants/strings'
 import { formatDate } from '../utils/date'
@@ -15,6 +15,7 @@ import { useToast } from '../components/ui/Feedback'
 import CategoryManager from '../components/CategoryManager'
 import TagManager from '../components/TagManager'
 import PaymentMethodManager from '../components/PaymentMethodManager'
+import MethodBalanceEditor from '../components/MethodBalanceEditor'
 import PinSetupModal from '../components/PinSetupModal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import AppearanceModal from '../components/AppearanceModal'
@@ -79,6 +80,7 @@ export default function Settings() {
   const [catOpen, setCatOpen] = useState(false)
   const [tagManageOpen, setTagManageOpen] = useState(false)
   const [methodManageOpen, setMethodManageOpen] = useState(false)
+  const [balanceEditOpen, setBalanceEditOpen] = useState(false)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const [importMsg, setImportMsg] = useState('')
   const [pinModal, setPinModal] = useState(null) // 'set' | 'disable' | null
@@ -366,6 +368,11 @@ export default function Settings() {
             label={strings.methodManage.title}
             onClick={() => setMethodManageOpen(true)}
           />
+          <ActionRow
+            icon={Wallet}
+            label={strings.methodBalanceEdit.action}
+            onClick={() => setBalanceEditOpen(true)}
+          />
         </Card>
       </div>
 
@@ -523,6 +530,7 @@ export default function Settings() {
       <CategoryManager open={catOpen} onClose={() => setCatOpen(false)} />
       <TagManager open={tagManageOpen} onClose={() => setTagManageOpen(false)} />
       <PaymentMethodManager open={methodManageOpen} onClose={() => setMethodManageOpen(false)} />
+      <MethodBalanceEditor open={balanceEditOpen} onClose={() => setBalanceEditOpen(false)} />
       <PinSetupModal open={pinModal !== null} mode={pinModal} onClose={() => setPinModal(null)} />
 
       {/* Load sample data over existing real data (backs up first). */}

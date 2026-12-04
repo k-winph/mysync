@@ -50,4 +50,36 @@ describe('computeMethodBalances', () => {
   it('is safe with empty / missing inputs', () => {
     expect(computeMethodBalances(undefined, undefined)).toEqual({ rows: [], unknown: { income: 0, expense: 0, net: 0 }, totalNet: 0 })
   })
+
+  it('adds a method openingBalance on top of its flow', () => {
+    const withOpening = [
+      { id: 'm1', name: 'Cash', openingBalance: 500000 },
+      { id: 'm2', name: 'Transfer' },
+    ]
+    const txs = [
+      { type: 'income', amount: 10000, methodId: 'm1' },
+      { type: 'expense', amount: 3000, methodId: 'm1' },
+    ]
+    const { rows } = computeMethodBalances(txs, withOpening)
+    // flow = 7000, opening = 500000 → net 507000; flow is reported separately
+    expect(rows[0]).toMatchObject({ flow: 7000, opening: 500000, net: 507000 })
+  })
+
+  it('folds untagged activity into the chosen method and empties the bucket', () => {
+    const txs = [
+      { type: 'expense', amount: 1200 }, // untagged
+      { type: 'income', amount: 800, methodId: 'gone' }, // unknown method → untagged
+      { type: 'income', amount: 5000, methodId: 'm1' },
+    ]
+    const { rows, unknown } = computeMethodBalances(txs, methods, 'm1')
+    // m1 absorbs untagged: income 5000+800=5800, expense 1200 → net 4600
+    expect(rows[0]).toMatchObject({ income: 5800, expense: 1200, net: 4600 })
+    expect(unknown).toEqual({ income: 0, expense: 0, net: 0 })
+  })
+
+  it('an unknown unspecifiedMethodId is ignored (bucket stays)', () => {
+    const txs = [{ type: 'expense', amount: 1000 }]
+    const { unknown } = computeMethodBalances(txs, methods, 'nope')
+    expect(unknown.net).toBe(-1000)
+  })
 })

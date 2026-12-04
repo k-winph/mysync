@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Wallet, ArrowUpRight, ArrowDownRight, CircleHelp } from 'lucide-react'
+import { useStore } from '../store/useStore'
 import { computeMethodBalances } from '../utils/methodBalances'
 import { strings } from '../constants/strings'
 import Card from './ui/Card'
@@ -44,12 +45,13 @@ function Row({ icon, name, income, expense, net, currency }) {
 }
 
 export default function MethodBalances({ transactions, methods, currency }) {
+  const unspecifiedMethodId = useStore((s) => s.settings.unspecifiedMethodId) || null
   const { rows, unknown } = useMemo(
-    () => computeMethodBalances(transactions, methods),
-    [transactions, methods],
+    () => computeMethodBalances(transactions, methods, unspecifiedMethodId),
+    [transactions, methods, unspecifiedMethodId],
   )
-  // Only list methods that actually have movement, to keep the section tidy.
-  const active = rows.filter((r) => r.income !== 0 || r.expense !== 0)
+  // List methods that have movement OR a manual opening balance set.
+  const active = rows.filter((r) => r.income !== 0 || r.expense !== 0 || r.opening !== 0)
   const showUnknown = unknown.income !== 0 || unknown.expense !== 0
   // No transaction has a method tagged yet — nudge the user instead of a wall of zeros.
   const nothingTagged = active.length === 0

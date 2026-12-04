@@ -100,6 +100,19 @@ const en = {
     used: (n) => `${n} use${n === 1 ? '' : 's'}`,
   },
 
+  methodBalanceEdit: {
+    action: 'Adjust method balances',
+    actionHint: 'Set the real amount in each method',
+    title: 'Adjust balances',
+    intro: 'Type the real balance in each method. We store the difference and keep it updated as you add transactions — your transactions are not changed.',
+    countUnder: "Count ‘Unspecified’ as",
+    none: 'Keep separate',
+    balance: 'Balance',
+    fromTx: 'From transactions',
+    reset: 'Reset',
+    empty: 'Add a payment method first (Settings → Payment methods).',
+  },
+
   category: {
     manage: 'Manage categories', name: 'Category name', type: 'Type', both: 'Both',
     addTitle: 'Add category',
@@ -516,6 +529,19 @@ const th = {
     deleteConfirm: 'ลบประเภทเงินนี้? รายการเดิมยังอยู่แต่จะไม่แสดงประเภทนี้แล้ว',
     rename: 'ชื่อ', icon: 'ไอคอน', edit: 'แก้ไขประเภทเงิน',
     used: (n) => `ใช้ ${n} รายการ`,
+  },
+
+  methodBalanceEdit: {
+    action: 'แก้ยอดเงินแต่ละวิธี',
+    actionHint: 'ตั้งยอดเงินจริงของแต่ละวิธีจ่าย',
+    title: 'แก้ยอดแต่ละวิธี',
+    intro: 'พิมพ์ยอดเงินจริงของแต่ละวิธี แอพจะเก็บส่วนต่างไว้และอัปเดตให้เองเมื่อมีรายการใหม่ — ไม่แก้รายการเดิมของคุณ',
+    countUnder: 'นับ ‘ไม่ระบุวิธี’ เป็นของ',
+    none: 'แยกไว้ต่างหาก',
+    balance: 'ยอดคงเหลือ',
+    fromTx: 'จากรายการ',
+    reset: 'รีเซ็ต',
+    empty: 'เพิ่มวิธีจ่ายก่อน (ตั้งค่า → ประเภทเงิน)',
   },
 
   category: {
