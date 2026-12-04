@@ -16,9 +16,19 @@ function Row({ icon, name, income, expense, net, currency }) {
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{name}</p>
+        {/* Name + net balance share the top line (net is the headline and gets
+            its own space; the name truncates if long). Keeps the wide Pixel-font
+            amounts from colliding with the in/out line below. */}
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="min-w-0 truncate font-medium">{name}</p>
+          <MoneyText
+            satang={net}
+            currency={currency}
+            className={`shrink-0 font-bold ${net >= 0 ? 'text-ink dark:text-white' : 'text-red-600'}`}
+          />
+        </div>
         {/* Compact in / out sub-line (↑ income, ↓ expense) */}
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
           <span className="inline-flex items-center gap-0.5">
             <ArrowUpRight size={12} className="shrink-0 text-emerald-500" />
             <MoneyText satang={income} currency={currency} className="font-medium" />
@@ -29,11 +39,6 @@ function Row({ icon, name, income, expense, net, currency }) {
           </span>
         </p>
       </div>
-      <MoneyText
-        satang={net}
-        currency={currency}
-        className={`shrink-0 text-right font-bold ${net >= 0 ? 'text-ink dark:text-white' : 'text-red-600'}`}
-      />
     </div>
   )
 }
