@@ -325,13 +325,25 @@
 .stagger > *:nth-child(9) { animation-delay: 0.28s; }
 .stagger > *:nth-child(n+10) { animation-delay: 0.31s; }
 
+/* Change-blindness aid: a non-interactive overlay briefly tints a region (in the
+   accent color) when its underlying value changes, then fades out — so an edit
+   that lands in place is easy to notice. See components/ChangeFlash.jsx. */
+@keyframes flash-change {
+  0%   { background-color: rgb(var(--brand-500) / 0.22); }
+  100% { background-color: transparent; }
+}
+.flash-change { animation: flash-change 1.1s ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
   .toast-in, .dialog-in, .fade-in, .page-in, .sheet-in { animation: none; }
-  .stagger > * { animation: none; }
+  .stagger > *, .flash-change, .animate-pulse { animation: none; }
 }
-/* In-app "animations off" also disables the stagger and the press-scale feedback
-   (Tailwind `active:scale-*` utilities, matched by their literal class name). */
-[data-anim='off'] .stagger > * { animation: none; }
+/* In-app "animations off" also disables the stagger, the change flash, skeleton
+   pulse, and the press-scale feedback (Tailwind `active:scale-*` utilities,
+   matched by their literal class name). */
+[data-anim='off'] .stagger > *,
+[data-anim='off'] .flash-change,
+[data-anim='off'] .animate-pulse { animation: none; }
 [data-anim='off'] [class*='active:scale']:active { transform: none; }
 
 /* ===================================================================== */

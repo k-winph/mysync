@@ -12,6 +12,7 @@ import { totalsByCurrency, sumValue, combineToPrimary, sumField } from '../utils
 import { useFx } from '../hooks/useFx'
 import Card from '../components/ui/Card'
 import MoneyText from '../components/MoneyText'
+import Skeleton from '../components/ui/Skeleton'
 import AnimatedMoney from '../components/AnimatedMoney'
 import DualMoney from '../components/DualMoney'
 import FxChange from '../components/FxChange'
@@ -195,9 +196,7 @@ export default function Dashboard() {
           {donutData.length === 0 ? (
             <EmptyState icon={PieChart} message={strings.dashboard.noExpenseData} />
           ) : (
-            <Suspense fallback={<div className="flex h-[200px] items-center justify-center">
-              <div className="h-7 w-7 animate-spin rounded-full border-2 border-brand-500/30 border-t-brand-600" />
-            </div>}>
+            <Suspense fallback={<Skeleton className="h-[200px]" />}>
               <ExpenseDonut
                 data={donutData}
                 currency={settings.primaryCurrency}
@@ -215,9 +214,7 @@ export default function Dashboard() {
             {strings.dashboard.trend}
           </h2>
           <Card>
-            <Suspense fallback={<div className="flex h-[190px] items-center justify-center">
-              <div className="h-7 w-7 animate-spin rounded-full border-2 border-brand-500/30 border-t-brand-600" />
-            </div>}>
+            <Suspense fallback={<Skeleton className="h-[190px]" />}>
               <MonthlyTrend transactions={transactions} currency={settings.primaryCurrency} />
             </Suspense>
           </Card>

@@ -5,6 +5,7 @@ import { formatDateShort } from '../utils/date'
 import { strings } from '../constants/strings'
 import MoneyText from './MoneyText'
 import CategoryIcon from './CategoryIcon'
+import ChangeFlash from './ChangeFlash'
 
 const ACTION_W = 144 // two 72px action buttons revealed on swipe
 
@@ -17,6 +18,10 @@ export default function TransactionItem({ tx, onEdit, onDelete }) {
   const category = useStore((s) => s.categories.find((c) => c.id === tx.categoryId))
   const method = useStore((s) => (tx.methodId ? s.paymentMethods.find((m) => m.id === tx.methodId) : null))
   const isIncome = tx.type === 'income'
+
+  // Signature of the fields shown in the row; when it changes (e.g. after an
+  // in-place edit) ChangeFlash briefly highlights the row so the change is seen.
+  const sig = `${tx.amount}|${tx.type}|${tx.categoryId}|${tx.note || ''}|${tx.date}|${tx.methodId || ''}|${(tx.tags || []).join(',')}`
 
   // Swipe state (only used in the swipeable variant; hooks stay unconditional).
   const [dx, setDx] = useState(0)
@@ -53,19 +58,25 @@ export default function TransactionItem({ tx, onEdit, onDelete }) {
 
   // Read-only
   if (!onEdit) {
-    return <div className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left">{inner}</div>
+    return (
+      <ChangeFlash watch={sig}>
+        <div className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left">{inner}</div>
+      </ChangeFlash>
+    )
   }
 
   // Tap-to-edit only (no swipe)
   if (!onDelete) {
     return (
-      <button
-        onClick={() => onEdit(tx)}
-        className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left
-          transition hover:bg-surface-2 active:scale-[0.99] dark:hover:bg-surface-2"
-      >
-        {inner}
-      </button>
+      <ChangeFlash watch={sig}>
+        <button
+          onClick={() => onEdit(tx)}
+          className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left
+            transition hover:bg-surface-2 active:scale-[0.99] dark:hover:bg-surface-2"
+        >
+          {inner}
+        </button>
+      </ChangeFlash>
     )
   }
 
@@ -115,6 +126,7 @@ export default function TransactionItem({ tx, onEdit, onDelete }) {
   }
 
   return (
+    <ChangeFlash watch={sig} overlayClassName="rounded-xl z-10">
     <div className="relative overflow-hidden rounded-xl">
       {/* Actions revealed behind the row */}
       <div className="absolute inset-y-0 right-0 flex">
@@ -160,5 +172,6 @@ export default function TransactionItem({ tx, onEdit, onDelete }) {
         {inner}
       </button>
     </div>
+    </ChangeFlash>
   )
 }
