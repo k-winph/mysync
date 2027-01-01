@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sumTaxableIncome, incomeByCategory } from './taxProfile'
+import { sumTaxableIncome, incomeByCategory, computeDeductions, DEDUCTION_LIMITS } from './taxProfile'
 
 // amounts are in satang; helper returns whole baht
 const txs = [
@@ -45,6 +45,56 @@ describe('sumTaxableIncome', () => {
   it('handles missing/empty input safely', () => {
     expect(sumTaxableIncome(undefined, 2026, { categoryIds: ['salary'] })).toBe(0)
     expect(sumTaxableIncome([], 2026, { categoryIds: ['salary'] })).toBe(0)
+  })
+})
+
+describe('computeDeductions', () => {
+  it('clamps each item to its cap', () => {
+    const d = computeDeductions(
+      { socialSecurity: 12000, lifeHealth: 150000, easyReceipt: 99999, other: 50000 },
+      0
+    )
+    expect(d.socialSecurity).toBe(DEDUCTION_LIMITS.socialSecurity) // 9,000
+    expect(d.lifeHealth).toBe(DEDUCTION_LIMITS.lifeHealth) // 100,000
+    expect(d.easyReceipt).toBe(DEDUCTION_LIMITS.easyReceipt) // 50,000
+    expect(d.other).toBe(50000) // no cap
+  })
+
+  it('passes values through when under cap', () => {
+    const d = computeDeductions({ socialSecurity: 5000, lifeHealth: 20000 }, 0)
+    expect(d.socialSecurity).toBe(5000)
+    expect(d.lifeHealth).toBe(20000)
+    expect(d.total).toBe(25000)
+  })
+
+  it('caps donation at 10% of the donation base', () => {
+    const d = computeDeductions({ donation: 99999 }, 300000)
+    expect(d.donationCap).toBe(30000)
+    expect(d.donation).toBe(30000)
+  })
+
+  it('allows donation under the 10% cap', () => {
+    const d = computeDeductions({ donation: 5000 }, 300000)
+    expect(d.donation).toBe(5000)
+  })
+
+  it('donation cap is 0 when base is 0 or negative', () => {
+    expect(computeDeductions({ donation: 1000 }, 0).donation).toBe(0)
+    expect(computeDeductions({ donation: 1000 }, -5000).donation).toBe(0)
+  })
+
+  it('totals all items (clamped) including donation', () => {
+    const d = computeDeductions(
+      { socialSecurity: 9000, lifeHealth: 10000, easyReceipt: 5000, other: 2000, donation: 3000 },
+      300000
+    )
+    expect(d.total).toBe(9000 + 10000 + 5000 + 2000 + 3000)
+  })
+
+  it('treats missing/negative as 0', () => {
+    const d = computeDeductions({ socialSecurity: -100 }, 0)
+    expect(d.socialSecurity).toBe(0)
+    expect(d.total).toBe(0)
   })
 })
 

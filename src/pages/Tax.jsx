@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { Info, Calculator, Download, Check } from 'lucide-react'
 import dayjs from 'dayjs'
 import { strings } from '../constants/strings'
-import { calcTax } from '../utils/tax'
-import { TAX_BRACKETS } from '../constants/taxBrackets'
-import { sumTaxableIncome, incomeByCategory } from '../utils/taxProfile'
+import { calcTax, expenseDeduction } from '../utils/tax'
+import { TAX_BRACKETS, PERSONAL_ALLOWANCE } from '../constants/taxBrackets'
+import { sumTaxableIncome, incomeByCategory, computeDeductions, DEDUCTION_LIMITS } from '../utils/taxProfile'
 import { useStore } from '../store/useStore'
 import Card from '../components/ui/Card'
 import Modal from '../components/ui/Modal'
@@ -53,12 +53,31 @@ function Line({ label, value, strong }) {
   )
 }
 
+// A single editable deduction row (label + optional cap/hint + whole-baht input).
+function DeductionField({ label, hint, value, onChange }) {
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <label className="text-sm font-medium">{label}</label>
+        {hint && <span className="shrink-0 text-xs text-faint">{hint}</span>}
+      </div>
+      <input
+        type="text"
+        inputMode="numeric"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="0"
+        className="input-base"
+      />
+    </div>
+  )
+}
+
 export default function Tax() {
   const navigate = useNavigate()
   const currency = useStore((s) => s.settings.primaryCurrency)
 
   const [income, setIncome] = useState('')
-  const [extra, setExtra] = useState('')
   const [infoOpen, setInfoOpen] = useState(false)
 
   // --- "Pull income from records" (part 1) ---------------------------------
@@ -97,16 +116,69 @@ export default function Tax() {
     setPickCats((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]))
   const toggleTag = (name) =>
     setPickTags((a) => (a.includes(name) ? a.filter((x) => x !== name) : [...a, name]))
+  // --- Itemized deductions (part 2) ----------------------------------------
+  const savedDed = taxProfile?.deductions ?? {}
+  const [ded, setDed] = useState(() => ({
+    socialSecurity: savedDed.socialSecurity ? formatThousands(String(savedDed.socialSecurity)) : '',
+    lifeHealth: savedDed.lifeHealth ? formatThousands(String(savedDed.lifeHealth)) : '',
+    donation: savedDed.donation ? formatThousands(String(savedDed.donation)) : '',
+    easyReceipt: savedDed.easyReceipt ? formatThousands(String(savedDed.easyReceipt)) : '',
+    other: savedDed.other ? formatThousands(String(savedDed.other)) : '',
+  }))
+
+  const parseDed = (d) => ({
+    socialSecurity: parseNum(d.socialSecurity),
+    lifeHealth: parseNum(d.lifeHealth),
+    donation: parseNum(d.donation),
+    easyReceipt: parseNum(d.easyReceipt),
+    other: parseNum(d.other),
+  })
+
+  // Persist the whole taxProfile (income picks + deductions) so nothing is lost.
+  const persistProfile = (patch) =>
+    updateSettings({
+      taxProfile: {
+        taxableCategoryIds: savedCats,
+        taxableTagNames: savedTags,
+        deductions: parseDed(ded),
+        ...patch,
+      },
+    })
+
+  const setDedField = (key, raw) => {
+    const next = { ...ded, [key]: formatThousands(raw) }
+    setDed(next)
+    persistProfile({ deductions: parseDed(next) })
+  }
+
   const applyPull = () => {
-    updateSettings({ taxProfile: { taxableCategoryIds: pickCats, taxableTagNames: pickTags } })
+    updateSettings({
+      taxProfile: {
+        taxableCategoryIds: pickCats,
+        taxableTagNames: pickTags,
+        deductions: parseDed(ded),
+      },
+    })
     setIncome(formatThousands(String(previewSum)))
     setPulledYear(year)
     setPullOpen(false)
   }
 
+  // Compute deductions, then tax. The general-donation cap is 10% of income after
+  // expenses and all other allowances (personal + the clamped non-donation items).
+  const incomeNum = parseNum(income)
+  const dedParsed = parseDed(ded)
+  const preDed = computeDeductions({ ...dedParsed, donation: 0 }, 0)
+  const donationBase = Math.max(
+    0,
+    incomeNum - expenseDeduction(incomeNum) - PERSONAL_ALLOWANCE -
+      (preDed.socialSecurity + preDed.lifeHealth + preDed.easyReceipt + preDed.other)
+  )
+  const dedR = computeDeductions(dedParsed, donationBase)
+
   const r = useMemo(
-    () => calcTax({ income: parseNum(income), extra: parseNum(extra) }),
-    [income, extra]
+    () => calcTax({ income: incomeNum, extra: dedR.total }),
+    [incomeNum, dedR.total]
   )
 
   return (
@@ -157,17 +229,53 @@ export default function Tax() {
             <p className="mt-1 text-xs text-faint">{strings.tax.pulledNote(pulledYear)}</p>
           )}
         </div>
-        <div>
-          <label className="mb-1 block text-sm font-medium">{strings.tax.extraDeductions}</label>
-          <input
-            type="text"
-            inputMode="numeric"
-            value={extra}
-            onChange={(e) => setExtra(formatThousands(e.target.value))}
-            placeholder="0"
-            className="input-base"
+        <div className="space-y-3 border-t border-line-2 pt-3 dark:border-line-2">
+          <h3 className="text-sm font-semibold text-muted">{strings.tax.dedTitle}</h3>
+
+          {/* Personal allowance — always applied by calcTax; shown for clarity */}
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium">
+              {strings.tax.personalFixed}{' '}
+              <span className="font-normal text-faint">({strings.tax.autoTag})</span>
+            </span>
+            <span className="text-muted">{baht(PERSONAL_ALLOWANCE, currency)}</span>
+          </div>
+
+          <DeductionField
+            label={strings.tax.socialSecurity}
+            hint={strings.tax.capMax(DEDUCTION_LIMITS.socialSecurity)}
+            value={ded.socialSecurity}
+            onChange={(v) => setDedField('socialSecurity', v)}
           />
-          <p className="mt-1 text-xs text-faint">{strings.tax.extraHint}</p>
+          <DeductionField
+            label={strings.tax.lifeHealth}
+            hint={strings.tax.capMax(DEDUCTION_LIMITS.lifeHealth)}
+            value={ded.lifeHealth}
+            onChange={(v) => setDedField('lifeHealth', v)}
+          />
+          <DeductionField
+            label={strings.tax.donation}
+            hint={`${strings.tax.capPct} (${baht(dedR.donationCap, currency)})`}
+            value={ded.donation}
+            onChange={(v) => setDedField('donation', v)}
+          />
+          <DeductionField
+            label={strings.tax.easyReceipt}
+            hint={`${strings.tax.capMax(DEDUCTION_LIMITS.easyReceipt)} · ${strings.tax.easyReceiptNote}`}
+            value={ded.easyReceipt}
+            onChange={(v) => setDedField('easyReceipt', v)}
+          />
+          <DeductionField
+            label={strings.tax.dedOther}
+            hint={strings.tax.dedOtherHint}
+            value={ded.other}
+            onChange={(v) => setDedField('other', v)}
+          />
+
+          <div className="flex items-center justify-between border-t border-line-2 pt-2 text-sm font-semibold dark:border-line-2">
+            <span>{strings.tax.dedTotal}</span>
+            <span>{baht(dedR.total, currency)}</span>
+          </div>
         </div>
       </Card>
 
