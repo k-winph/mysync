@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Info, Calculator } from 'lucide-react'
+import { Info, Calculator, Download, Check } from 'lucide-react'
+import dayjs from 'dayjs'
 import { strings } from '../constants/strings'
 import { calcTax } from '../utils/tax'
 import { TAX_BRACKETS } from '../constants/taxBrackets'
+import { sumTaxableIncome, incomeByCategory } from '../utils/taxProfile'
 import { useStore } from '../store/useStore'
 import Card from '../components/ui/Card'
 import Modal from '../components/ui/Modal'
+import Button from '../components/ui/Button'
+import CategoryIcon from '../components/CategoryIcon'
 import PageHeader from '../components/PageHeader'
 
 // Format a whole-unit number for display (tax figures are whole, not minor).
@@ -57,6 +61,49 @@ export default function Tax() {
   const [extra, setExtra] = useState('')
   const [infoOpen, setInfoOpen] = useState(false)
 
+  // --- "Pull income from records" (part 1) ---------------------------------
+  const categories = useStore((s) => s.categories)
+  const tags = useStore((s) => s.tags)
+  const transactions = useStore((s) => s.transactions)
+  const updateSettings = useStore((s) => s.updateSettings)
+  // Optional + backward-compat: old users have no taxProfile yet.
+  const taxProfile = useStore((s) => s.settings.taxProfile)
+  const savedCats = taxProfile?.taxableCategoryIds ?? []
+  const savedTags = taxProfile?.taxableTagNames ?? []
+
+  const nowYear = dayjs().year()
+  const [pullOpen, setPullOpen] = useState(false)
+  const [year, setYear] = useState(nowYear)
+  const [pickCats, setPickCats] = useState(savedCats)
+  const [pickTags, setPickTags] = useState(savedTags)
+  const [pulledYear, setPulledYear] = useState(null)
+
+  const incomeCategories = useMemo(
+    () => categories.filter((c) => c.type === 'income' && !c.archived),
+    [categories]
+  )
+  const catTotals = useMemo(() => incomeByCategory(transactions, year), [transactions, year])
+  const previewSum = sumTaxableIncome(transactions, year, {
+    categoryIds: pickCats,
+    tagNames: pickTags,
+  })
+
+  const openPull = () => {
+    setPickCats(savedCats)
+    setPickTags(savedTags)
+    setPullOpen(true)
+  }
+  const toggleCat = (id) =>
+    setPickCats((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]))
+  const toggleTag = (name) =>
+    setPickTags((a) => (a.includes(name) ? a.filter((x) => x !== name) : [...a, name]))
+  const applyPull = () => {
+    updateSettings({ taxProfile: { taxableCategoryIds: pickCats, taxableTagNames: pickTags } })
+    setIncome(formatThousands(String(previewSum)))
+    setPulledYear(year)
+    setPullOpen(false)
+  }
+
   const r = useMemo(
     () => calcTax({ income: parseNum(income), extra: parseNum(extra) }),
     [income, extra]
@@ -83,10 +130,21 @@ export default function Tax() {
       {/* Inputs */}
       <Card className="space-y-3">
         <div>
-          <label className="mb-1 block text-sm font-medium">
-            {strings.tax.annualIncome}{' '}
-            <span className="font-normal text-faint">({strings.tax.perYear})</span>
-          </label>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label className="block text-sm font-medium">
+              {strings.tax.annualIncome}{' '}
+              <span className="font-normal text-faint">({strings.tax.perYear})</span>
+            </label>
+            <button
+              type="button"
+              onClick={openPull}
+              className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium
+                text-brand-600 transition hover:bg-brand-50 active:scale-95
+                dark:text-brand-500 dark:hover:bg-brand-600/20"
+            >
+              <Download size={14} /> {strings.tax.pullFromApp}
+            </button>
+          </div>
           <input
             type="text"
             inputMode="numeric"
@@ -95,6 +153,9 @@ export default function Tax() {
             placeholder="0"
             className="input-base text-lg font-semibold"
           />
+          {pulledYear && (
+            <p className="mt-1 text-xs text-faint">{strings.tax.pulledNote(pulledYear)}</p>
+          )}
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium">{strings.tax.extraDeductions}</label>
@@ -179,6 +240,112 @@ export default function Tax() {
         <Info size={16} className="mt-0.5 shrink-0" />
         <p>{strings.tax.disclaimer}</p>
       </div>
+
+      {/* Pull-income picker — choose which recorded income counts as assessable */}
+      <Modal open={pullOpen} onClose={() => setPullOpen(false)} title={strings.tax.pullTitle}>
+        <div className="space-y-4">
+          <p className="text-xs text-faint">{strings.tax.pullHint}</p>
+
+          {/* Year */}
+          <div className="flex gap-2">
+            {[
+              { y: nowYear, label: strings.tax.yearThis },
+              { y: nowYear - 1, label: strings.tax.yearLast },
+            ].map((o) => (
+              <button
+                key={o.y}
+                type="button"
+                onClick={() => setYear(o.y)}
+                className={`flex-1 rounded-lg border px-3 py-1.5 text-sm font-medium transition active:scale-95 ${
+                  year === o.y
+                    ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-600/20 dark:text-brand-400'
+                    : 'border-line text-ink-2 dark:border-line dark:text-ink-2'
+                }`}
+              >
+                {o.label} <span className="text-faint">({o.y})</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Income categories */}
+          <div>
+            <h3 className="mb-1.5 text-sm font-semibold">{strings.tax.catsLabel}</h3>
+            {incomeCategories.length === 0 ? (
+              <p className="py-2 text-sm text-muted">{strings.tax.noIncomeCats}</p>
+            ) : (
+              <div className="space-y-1">
+                {incomeCategories.map((c) => {
+                  const on = pickCats.includes(c.id)
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => toggleCat(c.id)}
+                      className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left
+                        transition hover:bg-surface-2 active:scale-[0.99] dark:hover:bg-surface-2"
+                    >
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition ${
+                          on
+                            ? 'border-brand-500 bg-brand-500 text-white'
+                            : 'border-line-3 dark:border-line-strong'
+                        }`}
+                      >
+                        {on && <Check size={15} strokeWidth={3} />}
+                      </span>
+                      <span
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white"
+                        style={{ backgroundColor: c.color || '#64748b' }}
+                      >
+                        <CategoryIcon name={c.icon} size={16} />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
+                      <span className="shrink-0 text-sm text-muted">
+                        {baht(catTotals.get(c.id) || 0, currency)}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Tags (optional) */}
+          {tags.length > 0 && (
+            <div>
+              <h3 className="mb-1.5 text-sm font-semibold">{strings.tax.tagsLabel}</h3>
+              <div className="no-scrollbar snap-row flex flex-wrap gap-2">
+                {tags.map((t) => {
+                  const on = pickTags.includes(t.name)
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => toggleTag(t.name)}
+                      className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium transition active:scale-95 ${
+                        on
+                          ? 'border-transparent bg-brand-500 text-white'
+                          : 'border-line-3 text-ink-2 dark:border-line-strong dark:text-ink-2'
+                      }`}
+                    >
+                      #{t.name}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Live total + apply */}
+          <div className="flex items-center justify-between border-t border-line-2 pt-3 dark:border-line-2">
+            <span className="text-sm text-muted">{strings.tax.pulledNote(year)}</span>
+            <span className="text-lg font-bold">{baht(previewSum, currency)}</span>
+          </div>
+          <Button onClick={applyPull} className="w-full">
+            {strings.tax.useTotal}
+          </Button>
+        </div>
+      </Modal>
 
       {/* Info modal — quick primer on Thai personal income tax */}
       <Modal open={infoOpen} onClose={() => setInfoOpen(false)} title={strings.taxInfo.title}>

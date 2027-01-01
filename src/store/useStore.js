@@ -82,6 +82,11 @@ const DEFAULT_SETTINGS = {
   investMarket: 'us', // which market's calendar day a portfolio snapshot belongs to: 'us' | 'local'
   uiTheme: 'default', // whole-app UI theme (see constants/themes.js): 'default' | 'pixel'
   unspecifiedMethodId: null, // payment method that untagged transactions count toward (null = show separately)
+  // Tax page — which recorded income counts as assessable income (มาตรา 40) when
+  // pulling a year's income into the calculator. Category ids and/or tag names the
+  // user ticks; everything else (e.g. gifts from parents) is left out. Optional +
+  // backward-compat: read it with a default (settings.taxProfile ?? {...}).
+  taxProfile: { taxableCategoryIds: [], taxableTagNames: [] },
 }
 
 export const useStore = create(
