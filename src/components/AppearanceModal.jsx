@@ -51,7 +51,7 @@ export default function AppearanceModal({ open, onClose }) {
               <Palette size={20} className="shrink-0 text-muted" />
               <span className="flex-1 font-medium">{strings.settings.uiTheme}</span>
             </div>
-            <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
+            <div className="no-scrollbar snap-row flex gap-3 overflow-x-auto pb-1">
               {THEMES.map((t) => {
                 const active = (settings.uiTheme || 'default') === t.id
                 const p = t.preview

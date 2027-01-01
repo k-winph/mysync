@@ -227,7 +227,7 @@ export default function TransactionForm({ initial, onSubmit, onCancel }) {
              shows ~4 at a time and scrolls to the rest, like the tag row. */}
           <div>
             <label className="mb-1 block text-sm font-medium">{strings.tx.category}</label>
-            <div className="no-scrollbar flex items-stretch gap-2 overflow-x-auto py-1">
+            <div className="no-scrollbar snap-row flex items-stretch gap-2 overflow-x-auto py-1">
               {options.map((c) => {
                 const active = c.id === categoryId
                 return (
@@ -264,7 +264,7 @@ export default function TransactionForm({ initial, onSubmit, onCancel }) {
             {strings.tx.method}{' '}
             <span className="font-normal text-faint">({strings.common.optional})</span>
           </label>
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-1">
+          <div className="no-scrollbar snap-row flex items-center gap-2 overflow-x-auto py-1">
             {methods.map((m) => {
               const active = m.id === methodId
               return (
@@ -344,7 +344,7 @@ export default function TransactionForm({ initial, onSubmit, onCancel }) {
           <span className="font-normal text-faint">({strings.common.optional})</span>
         </label>
 
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-1">
+        <div className="no-scrollbar snap-row flex items-center gap-2 overflow-x-auto py-1">
           {tagList.map((t) => {
             const active = selectedTags.includes(t.name)
             return (

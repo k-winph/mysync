@@ -17,7 +17,7 @@ export default function BottomNav() {
   ]
 
   const sideClass = ({ isActive }) =>
-    `flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition ${
+    `flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition active:scale-95 ${
       isActive ? 'text-brand-600 dark:text-brand-500' : 'text-muted dark:text-faint'
     }`
 

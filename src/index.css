@@ -250,6 +250,16 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  /* Gentle horizontal scroll-snap for picker rows (category / method / tags /
+     theme tiles). `proximity` only nudges when the user lets go near an item, so
+     it never fights scrolling. Children snap to their start edge automatically. */
+  .snap-row {
+    scroll-snap-type: x proximity;
+    scroll-padding-left: 0.25rem;
+  }
+  .snap-row > * {
+    scroll-snap-align: start;
+  }
   /* Number/amount font hook — a theme can swap the face via --font-num. */
   .font-num {
     font-family: var(--font-num);
@@ -291,9 +301,38 @@
 }
 .sheet-in { animation: sheet-in 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
 
+/* List entrance stagger. Put `.stagger` on a container and (optionally) set
+   `--i` (the item index, capped) inline on each child; children fade/rise in
+   one after another. Gated by the in-app animation-speed setting (`data-anim`
+   on <html>, see App.jsx) and the OS reduce-motion preference. */
+@keyframes item-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.stagger > * {
+  animation: item-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* Auto-stagger by DOM position (no inline index needed); capped after ~10 so
+   long lists don't wait too long. */
+.stagger > *:nth-child(1) { animation-delay: 0s; }
+.stagger > *:nth-child(2) { animation-delay: 0.035s; }
+.stagger > *:nth-child(3) { animation-delay: 0.07s; }
+.stagger > *:nth-child(4) { animation-delay: 0.105s; }
+.stagger > *:nth-child(5) { animation-delay: 0.14s; }
+.stagger > *:nth-child(6) { animation-delay: 0.175s; }
+.stagger > *:nth-child(7) { animation-delay: 0.21s; }
+.stagger > *:nth-child(8) { animation-delay: 0.245s; }
+.stagger > *:nth-child(9) { animation-delay: 0.28s; }
+.stagger > *:nth-child(n+10) { animation-delay: 0.31s; }
+
 @media (prefers-reduced-motion: reduce) {
   .toast-in, .dialog-in, .fade-in, .page-in, .sheet-in { animation: none; }
+  .stagger > * { animation: none; }
 }
+/* In-app "animations off" also disables the stagger and the press-scale feedback
+   (Tailwind `active:scale-*` utilities, matched by their literal class name). */
+[data-anim='off'] .stagger > * { animation: none; }
+[data-anim='off'] [class*='active:scale']:active { transform: none; }
 
 /* ===================================================================== */
 /* Pixel theme — SHAPE (C2): square corners, chunky borders, hard shadows */

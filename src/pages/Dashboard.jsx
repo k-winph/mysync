@@ -234,7 +234,7 @@ export default function Dashboard() {
             <EmptyState icon={Inbox} message={strings.dashboard.empty} />
           </Card>
         ) : (
-          <Card className="space-y-0.5">
+          <Card className="stagger space-y-0.5">
             {recent.map((tx) => (
               <TransactionItem
                 key={tx.id}

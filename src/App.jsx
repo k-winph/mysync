@@ -105,6 +105,12 @@ export default function App() {
     applyTheme(uiTheme)
   }, [uiTheme])
 
+  // Reflect the animation-speed setting on <html> so CSS-driven motion (list
+  // stagger, press-scale feedback) can be switched off in one place.
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute('data-anim', animSpeed === 'off' ? 'off' : 'on')
+  }, [animSpeed])
+
   // On app open: notify about due/overdue debts (once per day), if enabled.
   useEffect(() => {
     const s = useStore.getState()

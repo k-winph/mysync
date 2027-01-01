@@ -219,7 +219,7 @@ export default function Balance() {
           {/* Per-month cards with comparison bars (tap to see that month) */}
           <div>
             <p className="mb-2 px-1 text-xs text-faint">{strings.balance.tapMonthHint}</p>
-            <div className="space-y-1.5">
+            <div className="stagger space-y-1.5">
               {months.map((r) => {
                 const net = r.income - r.expense
                 const empty = r.income === 0 && r.expense === 0
